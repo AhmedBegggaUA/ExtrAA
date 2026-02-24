@@ -1,0 +1,929 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{mdframed}
+
+% Caja de sugerencias: mdframed es compatible con todas las versiones de TeX Live
+\newmdenv[
+  backgroundcolor=blue!6,
+  linecolor=blue!50!black,
+  linewidth=1pt,
+  roundcorner=4pt,
+  innerleftmargin=8pt,
+  innerrightmargin=8pt,
+  innertopmargin=6pt,
+  innerbottommargin=6pt,
+  skipabove=6pt,
+  skipbelow=4pt
+]{discusion}
+
+\newcommand{\discusiontitle}{%
+  {\small\bfseries\color{blue!60!black}Sugerencias para la discusi\'{o}n}\par\smallskip
+}
+
+% Configuracion de codigo Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray}
+}
+
+\title{\textbf{Pr\'{a}ctica 1: Aprendizaje Supervisado}}
+
+\author{
+    \textbf{[Nombre y apellidos]}\\
+    \small DNI: [Tu DNI]\\
+    \small Universidad de Alicante -- Escuela Polit\'{e}cnica Superior\\
+    \small Aprendizaje Avanzado -- Curso 2025/2026\\
+    \small Email: \texttt{[tu.email@alu.ua.es]}
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\textit{Resumen de 150--200 palabras. Incluye: (1) dataset utilizado y tarea de clasificaci\'{o}n, (2) algoritmos evaluados (SVM, \'{A}rboles de Decisi\'{o}n, Random Forest, Gradient Boosting), (3) estrategia de optimizaci\'{o}n de hiperpar\'{a}metros y (4) resultados principales (mejor modelo, accuracy en test, F1-Score). \textbf{Esc\'{r}ibelo al final, una vez completada la pr\'{a}ctica.}}
+\end{abstract}
+
+\textbf{Palabras clave:} Aprendizaje supervisado, SVM, \'{A}rbol de Decisi\'{o}n, Random Forest, Gradient Boosting, Clasificaci\'{o}n.
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Dataset y Preprocesamiento}
+% ============================================================
+
+\subsection{Dataset}
+
+\textbf{Si reutilizas el dataset de la Pr\'{a}ctica 0}, omite esta secci\'{o}n e indica el nombre del dataset con una referencia a la Pr\'{a}ctica 0.
+
+\textbf{Si usas un dataset nuevo}, completa la Tabla~\ref{tab:dataset_info} y describe brevemente:
+\begin{itemize}
+    \item Nombre, fuente y enlace de descarga.
+    \item N\'{u}mero de instancias, caracter\'{i}sticas y variable objetivo.
+    \item Estad\'{i}sticas descriptivas y distribuci\'{o}n de clases (desbalance si lo hay).
+    \item Hallazgos relevantes del an\'{a}lisis exploratorio: correlaciones, outliers, distribuciones.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Caracter\'{i}sticas del dataset}
+\label{tab:dataset_info}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Caracter\'{i}stica} & \textbf{Valor} \\ \midrule
+Instancias (total) & \\
+Caracter\'{i}sticas & \\
+Variable objetivo & \\
+Clases & \\
+Valores faltantes & \\
+Fuente & \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Preprocesamiento}
+
+Describe brevemente la cadena de preprocesamiento aplicada. No es necesario repetir el an\'{a}lisis detallado de la Pr\'{a}ctica 0, solo justificar las decisiones clave:
+
+\begin{itemize}
+    \item \textbf{Valores faltantes:} [estrategia e imputaci\'{o}n aplicada].
+    \item \textbf{Escalado:} [StandardScaler / MinMaxScaler / ninguno]. Recuerda que \textbf{SVM requiere escalado obligatorio}.
+    \item \textbf{Codificaci\'{o}n:} [One-Hot Encoding / Label Encoding / etc.].
+    \item \textbf{Divisi\'{o}n train/test:} [ratio, semilla, estratificaci\'{o}n].
+\end{itemize}
+
+
+% ============================================================
+\section{Parte 1: Support Vector Machines}
+% ============================================================
+
+\subsection{Comparaci\'{o}n de Kernels}
+
+Se entrenaron modelos SVM con los cuatro kernels principales usando los hiperpar\'{a}metros por defecto y validaci\'{o}n cruzada de 5 pliegues. Todos los modelos incorporan un \texttt{StandardScaler} dentro de un \texttt{Pipeline}.
+
+\begin{table}[ht]
+\centering
+\caption{Rendimiento de SVM con distintos kernels (hiperpar\'{a}metros por defecto)}
+\label{tab:svm_kernels}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Kernel} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{Prec} & \textbf{Recall} & \textbf{F1} & \textbf{N SV (\%)} \\ \midrule
+Linear     & & & & & & \\
+Poly (d=3) & & & & & & \\
+RBF        & & & & & & \\
+Sigmoid    & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Qu\'{e} kernel obtiene mejor rendimiento con los par\'{a}metros por defecto? ?`Hay kernels que sobreajustan o infraajustan? ?`Existe mucha diferencia entre CV accuracy y test accuracy? ?`Qu\'{e} relaci\'{o}n observas entre el n\'{u}mero de vectores de soporte y la complejidad del modelo?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}: 3--5 frases comentando los resultados de la tabla.]
+
+
+\subsection{Optimizaci\'{o}n del Kernel RBF}
+
+Se realiz\'{o} una b\'{u}squeda en rejilla (\textit{GridSearchCV}, 5-fold CV) sobre los hiperpar\'{a}metros \texttt{C} y \texttt{gamma} del kernel RBF. Recuerda que \texttt{C} controla el trade-off margen/errores y \texttt{gamma} la influencia de cada muestra en la frontera de decisi\'{o}n.
+
+\begin{table}[ht]
+\centering
+\caption{Exploraci\'{o}n de hiperpar\'{a}metros para SVM-RBF (selecci\'{o}n representativa)}
+\label{tab:svm_rbf_grid}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\textbf{C} & \textbf{gamma} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{N SV} & \textbf{\% Train} & \textbf{Tiempo (s)} \\ \midrule
+0.1 & 0.001 & & & & & \\
+0.1 & scale & & & & & \\
+1   & scale & & & & & \\
+1   & 0.1   & & & & & \\
+10  & 0.01  & & & & & \\
+10  & 0.1   & & & & & \\
+100 & 0.001 & & & & & \\
+100 & 0.1   & & & & & \\
+100 & 1     & & & & & \\
+\midrule
+\textbf{Mejor} & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`C\'{o}mo afecta C al n\'{u}mero de vectores de soporte y al trade-off sesgo-varianza? ?`Qu\'{e} ocurre con gamma muy alto (frontera muy compleja) o muy bajo (frontera demasiado suave)? ?`El mejor modelo en CV coincide con el mejor en test? Comenta si observas overfitting en alguna combinaci\'{o}n.}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Optimizaci\'{o}n del Kernel Polinomial}
+
+\begin{table}[ht]
+\centering
+\caption{Exploraci\'{o}n de hiperpar\'{a}metros para SVM Polinomial}
+\label{tab:svm_poly_grid}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{degree} & \textbf{C} & \textbf{gamma} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{N SV} \\ \midrule
+2 & 0.1 & scale & & & \\
+2 & 1   & scale & & & \\
+3 & 1   & scale & & & \\
+3 & 10  & auto  & & & \\
+4 & 1   & scale & & & \\
+4 & 10  & 0.1   & & & \\
+\midrule
+\textbf{Mejor} & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Qu\'{e} grado polinomial funciona mejor? ?`Los grados altos provocan overfitting? ?`C\'{o}mo se compara el mejor kernel polinomial con el mejor RBF?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Comparaci\'{o}n de Implementaciones (Kernel Lineal)}
+
+Scikit-learn ofrece tres implementaciones de SVM lineal con distinta formulaci\'{o}n y coste computacional: \texttt{SVC(kernel='linear')} (formulaci\'{o}n dual, recomendada para datasets peque\~{n}os), \texttt{LinearSVC} (formulaci\'{o}n primal, m\'{a}s eficiente) y \texttt{SGDClassifier(loss='hinge')} (optimizaci\'{o}n estoc\'{a}stica, para datasets grandes).
+
+\begin{table}[ht]
+\centering
+\caption{Comparaci\'{o}n de implementaciones de SVM lineal}
+\label{tab:svm_lineal_impl}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Implementaci\'{o}n} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{N SV} & \textbf{Tiempo (s)} \\ \midrule
+\texttt{SVC(kernel='linear')} & & & & \\
+\texttt{LinearSVC}            & & & N/A & \\
+\texttt{SGDClassifier(hinge)} & & & N/A & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Difieren mucho en accuracy las tres implementaciones? ?`Cu\'{a}l es m\'{a}s r\'{a}pida? ?`Cu\'{a}ndo recomiendar\'{i}as cada una seg\'{u}n el tama\~{n}o del dataset?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{An\'{a}lisis de Vectores de Soporte}
+
+\begin{table}[ht]
+\centering
+\caption{N\'{u}mero de vectores de soporte seg\'{u}n configuraci\'{o}n}
+\label{tab:svm_sv}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Configuraci\'{o}n} & \textbf{N SV} & \textbf{\% Training Set} \\ \midrule
+Linear ($C=1$)               & & \\
+RBF ($C=1$, $\gamma$=scale)  & & \\
+RBF ($C=10$, $\gamma$=0.1)   & & \\
+RBF ($C=100$, $\gamma$=1)    & & \\
+Poly ($d=3$, $C=1$)          & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Qu\'{e} relaci\'{o}n hay entre C alto/bajo y el n\'{u}mero de vectores de soporte? ?`Modelos con muchos SV tienden a overfitting? ?`Hay diferencia notable entre clases en el n\'{u}mero de SV?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Evaluaci\'{o}n Final -- SVM}
+
+Una vez explorados todos los kernels y sus hiperpar\'{a}metros, se comparan las mejores configuraciones encontradas para cada uno.
+
+\begin{table}[ht]
+\centering
+\caption{Resumen comparativo de los mejores modelos SVM}
+\label{tab:svm_resumen}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Modelo} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{F1} & \textbf{N SV} & \textbf{\% Train} \\ \midrule
+SVM Linear (mejor $C$)       & & & & & \\
+SVM Poly (mejor config)      & & & & & \\
+SVM RBF (mejor config)       & & & & & \\
+SVM Sigmoid (mejor config)   & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+% \includegraphics[width=0.6\textwidth]{confusion_matrix_svm.png}
+\textit{[Insertar matriz de confusi\'{o}n del mejor modelo SVM]}
+\caption{Matriz de confusi\'{o}n -- mejor SVM}
+\label{fig:cm_svm}
+\end{figure}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Cu\'{a}l es el mejor kernel y por qu\'{e} crees que funciona mejor en este dataset? ?`Hay clases que el modelo confunde m\'{a}s? ?`El margen entre CV y test accuracy es razonable o hay indicios de overfitting?}
+\end{discusion}
+
+[Tu an\'{a}lisis global de la secci\'{o}n SVM aqu\'{i}: 3--5 frases.]
+
+
+% ============================================================
+\section{Parte 2: \'{A}rboles de Decisi\'{o}n}
+% ============================================================
+
+\subsection{\'{A}rbol sin Restricciones (Baseline)}
+
+Se entrena un \'{a}rbol sin limitaciones de crecimiento para observar el comportamiento de overfitting que servir\'{a} como referencia para evaluar las estrategias de poda.
+
+\begin{table}[ht]
+\centering
+\caption{\'{A}rbol de decisi\'{o}n sin restricciones}
+\label{tab:tree_full}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Configuraci\'{o}n} & \textbf{Train Acc} & \textbf{Test Acc} & \textbf{Profundidad} & \textbf{N Hojas} \\ \midrule
+Sin restricciones & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Se observa overfitting claro (train $\approx$ 1.0, test bajo)? ?`Cu\'{a}nta profundidad y hojas genera el \'{a}rbol libre? Este resultado servir\'{a} como punto de referencia para comparar con las versiones podadas.}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Efecto de la Profundidad M\'{a}xima}
+
+\begin{table}[ht]
+\centering
+\caption{Efecto de \texttt{max\_depth} en el rendimiento del \'{a}rbol}
+\label{tab:tree_depth}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{max\_depth} & \textbf{Train Acc} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{Prof. real} & \textbf{N Hojas} \\ \midrule
+1    & & & & & \\
+2    & & & & & \\
+3    & & & & & \\
+5    & & & & & \\
+7    & & & & & \\
+10   & & & & & \\
+15   & & & & & \\
+None & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`A partir de qu\'{e} profundidad empieza a aparecer overfitting (train $\gg$ test)? ?`Cu\'{a}l es la profundidad \'{o}ptima seg\'{u}n CV? ?`Las profundidades bajas (1--2) provocan underfitting? Identifica el punto de equilibrio sesgo-varianza.}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Criterios de Divisi\'{o}n}
+
+Se comparan los tres criterios de impureza disponibles en scikit-learn para clasificaci\'{o}n: Gini (CART), Entrop\'{i}a (ID3/C4.5) y Log Loss.
+
+\begin{table}[ht]
+\centering
+\caption{Comparaci\'{o}n de criterios de impureza}
+\label{tab:tree_criterios}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Criterio} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{N Hojas} \\ \midrule
+Gini     & & & \\
+Entropy  & & & \\
+Log Loss & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Hay diferencias significativas entre criterios? ?`El criterio afecta al tama\~{n}o del \'{a}rbol (n\'{u}mero de hojas)? En la literatura Gini y Entropy suelen dar resultados similares, ?`se confirma en tu caso?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Poda Previa: Grid Search de Hiperpar\'{a}metros}
+
+Se realiz\'{o} un \textit{GridSearchCV} (5-fold CV) sobre los principales hiperpar\'{a}metros de poda previa: \texttt{max\_depth}, \texttt{min\_samples\_split}, \texttt{min\_samples\_leaf} y \texttt{max\_leaf\_nodes}.
+
+\begin{table}[ht]
+\centering
+\caption{Mejores configuraciones de poda previa (selecci\'{o}n representativa)}
+\label{tab:tree_gridsearch}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{max\_depth} & \textbf{min\_samp\_split} & \textbf{min\_samp\_leaf} & \textbf{max\_leaf\_nodes} & \textbf{CV Acc} & \textbf{Test Acc} \\ \midrule
+ & & & & & \\
+ & & & & & \\
+ & & & & & \\
+\midrule
+\textbf{Mejor} & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Qu\'{e} par\'{a}metro tiene m\'{a}s impacto en la generalizaci\'{o}n? ?`La poda previa mejora el test accuracy respecto al \'{a}rbol sin restricciones? ?`Hay riesgo de underfitting con restricciones muy agresivas?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Poda Posterior: Cost-Complexity Pruning}
+
+CART implementa poda posterior mediante el par\'{a}metro \texttt{ccp\_alpha}. A mayor valor de alpha, m\'{a}s agresiva es la poda. La secuencia de alphas se obtiene directamente del camino de poda del \'{a}rbol completo.
+
+\begin{table}[ht]
+\centering
+\caption{Efecto del par\'{a}metro \texttt{ccp\_alpha} en la poda posterior}
+\label{tab:tree_ccp}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{ccp\_alpha} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{Profundidad} & \textbf{N Hojas} \\ \midrule
+0.0 (sin poda) & & & & \\
+               & & & & \\
+               & & & & \\
+\midrule
+\textbf{Mejor} & & & & \\
+\midrule
+(alpha grande) & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`C\'{o}mo evoluciona el n\'{u}mero de hojas al aumentar alpha? ?`En qu\'{e} rango de alpha se obtiene el mejor equilibrio? ?`La poda posterior da mejores resultados que la poda previa en tu caso?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Importancia de Caracter\'{i}sticas}
+
+\begin{table}[ht]
+\centering
+\caption{Importancia de caracter\'{i}sticas (Gini Importance) -- mejor \'{a}rbol}
+\label{tab:tree_importances}
+\small
+\begin{tabular}{@{}clc@{}}
+\toprule
+\textbf{Ranking} & \textbf{Feature} & \textbf{Importancia (Gini)} \\ \midrule
+1 & & \\
+2 & & \\
+3 & & \\
+4 & & \\
+5 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Coinciden las features m\'{a}s importantes con las que el EDA sugeri\'{a} como m\'{a}s informativas? ?`El \'{a}rbol usa pocas features clave o distribuye la importancia? ?`Hay alguna feature sorprendentemente relevante o irrelevante?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Visualizaci\'{o}n del \'{A}rbol}
+
+\begin{figure}[ht]
+\centering
+% \includegraphics[width=\textwidth]{decision_tree.png}
+\textit{[Insertar visualizaci\'{o}n del \'{a}rbol (m\'{a}ximo 4 niveles de profundidad)]}
+\caption{\'{A}rbol de decisi\'{o}n \'{o}ptimo (primeros 4 niveles)}
+\label{fig:tree}
+\end{figure}
+
+[Comenta brevemente la estructura del \'{a}rbol: ?`qu\'{e} feature se usa en el nodo ra\'{i}z? ?`Las primeras divisiones son intuitivas? ?`El \'{a}rbol es interpretable?]
+
+
+\subsection{Evaluaci\'{o}n Final -- \'{A}rboles de Decisi\'{o}n}
+
+Una vez exploradas las distintas estrategias de poda, se comparan los mejores modelos obtenidos.
+
+\begin{table}[ht]
+\centering
+\caption{Resumen comparativo -- \'{A}rboles de Decisi\'{o}n}
+\label{tab:tree_resumen}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Modelo} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{F1} & \textbf{Profundidad} & \textbf{N Hojas} \\ \midrule
+Sin restricciones    & & & & & \\
+Mejor poda previa    & & & & & \\
+Mejor poda posterior & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+% \includegraphics[width=0.6\textwidth]{confusion_matrix_tree.png}
+\textit{[Insertar matriz de confusi\'{o}n del mejor \'{a}rbol]}
+\caption{Matriz de confusi\'{o}n -- mejor \'{a}rbol de decisi\'{o}n}
+\label{fig:cm_tree}
+\end{figure}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Qu\'{e} estrategia de poda obtiene mejor resultado? ?`El \'{a}rbol de decisi\'{o}n es competitivo respecto a SVM? Destaca la ventaja de interpretabilidad del \'{a}rbol frente a la caja negra de SVM.}
+\end{discusion}
+
+[Tu an\'{a}lisis global de la secci\'{o}n \'{A}rboles aqu\'{i}.]
+
+
+% ============================================================
+\section{Parte 3: Random Forest}
+% ============================================================
+
+\subsection{Random Forest por Defecto}
+
+\begin{table}[ht]
+\centering
+\caption{Random Forest con configuraci\'{o}n por defecto ($n=100$)}
+\label{tab:rf_default}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Configuraci\'{o}n} & \textbf{OOB Score} & \textbf{Test Acc} & \textbf{F1} \\ \midrule
+RF por defecto ($n=100$) & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`El OOB Score es una buena estimaci\'{o}n del test accuracy? ?`El Random Forest mejora ya en su configuraci\'{o}n por defecto respecto al \'{a}rbol de decisi\'{o}n individual?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Efecto del N\'{u}mero de Estimadores}
+
+\begin{table}[ht]
+\centering
+\caption{Efecto de \texttt{n\_estimators} en Random Forest}
+\label{tab:rf_nestimators}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{n\_estimators} & \textbf{OOB Score} & \textbf{Test Acc} & \textbf{Tiempo (s)} \\ \midrule
+10  & & & \\
+25  & & & \\
+50  & & & \\
+100 & & & \\
+200 & & & \\
+500 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`A partir de cu\'{a}ntos \'{a}rboles se estabiliza el rendimiento? ?`Hay mejora significativa al pasar de 100 a 500 \'{a}rboles? ?`Es proporcional el coste computacional a la mejora obtenida?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Efecto de \texttt{max\_features}}
+
+\texttt{max\_features} controla cu\'{a}ntas features se consideran en cada split, reduciendo la correlaci\'{o}n entre \'{a}rboles y aumentando la diversidad del ensemble.
+
+\begin{table}[ht]
+\centering
+\caption{Efecto de \texttt{max\_features} en Random Forest}
+\label{tab:rf_maxfeatures}
+\small
+\begin{tabular}{@{}ccc@{}}
+\toprule
+\textbf{max\_features} & \textbf{OOB Score} & \textbf{Test Acc} \\ \midrule
+\texttt{sqrt}  & & \\
+\texttt{log2}  & & \\
+0.5            & & \\
+None (todas)   & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Reducir \texttt{max\_features} mejora la diversidad del ensemble y el rendimiento? ?`Usar todas las features convierte el forest en un ensemble de \'{a}rboles correlacionados? ?`Cu\'{a}l es el valor \'{o}ptimo para tu dataset?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Optimizaci\'{o}n mediante Grid Search}
+
+Se realiz\'{o} un \textit{GridSearchCV} (5-fold CV) sobre \texttt{n\_estimators}, \texttt{max\_features}, \texttt{max\_depth} y \texttt{min\_samples\_leaf}.
+
+\textbf{Mejores par\'{a}metros encontrados:}
+\begin{itemize}
+    \item \texttt{n\_estimators}: \ldots \quad \texttt{max\_features}: \ldots
+    \item \texttt{max\_depth}: \ldots \quad \texttt{min\_samples\_leaf}: \ldots
+    \item \textbf{Mejor CV Accuracy}: \ldots \qquad \textbf{Test Accuracy}: \ldots
+\end{itemize}
+
+
+\subsection{Importancia de Caracter\'{i}sticas}
+
+\begin{table}[ht]
+\centering
+\caption{Importancia de caracter\'{i}sticas -- Random Forest (mejor configuraci\'{o}n)}
+\label{tab:rf_importances}
+\small
+\begin{tabular}{@{}clcc@{}}
+\toprule
+\textbf{Ranking} & \textbf{Feature} & \textbf{Gini Importance} & \textbf{Permutation Importance} \\ \midrule
+1 & & & \\
+2 & & & \\
+3 & & & \\
+4 & & & \\
+5 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Coinciden el ranking de Gini Importance y Permutation Importance? Si difieren, ?`a qu\'{e} puede deberse (features correlacionadas, alta cardinalidad)? ?`Las features m\'{a}s importantes del RF coinciden con las del \'{a}rbol individual?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Extra Trees}
+
+Extra Trees introduce a\'{u}n m\'{a}s aleatoriedad: en lugar de buscar el mejor split, lo elige de forma aleatoria entre las features seleccionadas, reduciendo la varianza a costa de un ligero aumento del sesgo.
+
+\begin{table}[ht]
+\centering
+\caption{Comparaci\'{o}n Random Forest vs Extra Trees}
+\label{tab:rf_vs_et}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Modelo} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{Tiempo (s)} \\ \midrule
+Random Forest ($n=100$) & & & \\
+Extra Trees ($n=100$)   & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Extra Trees es m\'{a}s r\'{a}pido que Random Forest? ?`Mejora o empeora la accuracy? ?`El mayor nivel de aleatoriedad introduce sesgo excesivo en este dataset?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Evaluaci\'{o}n Final -- Random Forest}
+
+Una vez estudiados todos los factores, se comparan las variantes de m\'{e}todos basados en bagging.
+
+\begin{table}[ht]
+\centering
+\caption{Resumen comparativo -- Random Forest y variantes}
+\label{tab:rf_resumen}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Modelo} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{F1} & \textbf{OOB} & \textbf{Tiempo (s)} \\ \midrule
+Decision Tree (baseline) & & & & N/A & \\
+RF por defecto           & & & & & \\
+RF mejor config          & & & & & \\
+Extra Trees              & & & & N/A & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+% \includegraphics[width=0.6\textwidth]{confusion_matrix_rf.png}
+\textit{[Insertar matriz de confusi\'{o}n del mejor RF]}
+\caption{Matriz de confusi\'{o}n -- mejor Random Forest}
+\label{fig:cm_rf}
+\end{figure}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Cu\'{a}nto mejora el ensemble respecto al \'{a}rbol individual? ?`La configuraci\'{o}n \'{o}ptima difiere mucho de los valores por defecto? ?`Vale la pena el coste computacional extra del tuning?}
+\end{discusion}
+
+[Tu an\'{a}lisis global de la secci\'{o}n Random Forest aqu\'{i}.]
+
+
+% ============================================================
+\section{Parte 4: Gradient Boosting}
+% ============================================================
+
+\subsection{Gradient Boosting por Defecto}
+
+\begin{table}[ht]
+\centering
+\caption{Gradient Boosting con configuraci\'{o}n por defecto}
+\label{tab:gb_default}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Configuraci\'{o}n} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{F1} \\ \midrule
+GB por defecto & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Gradient Boosting supera directamente a Random Forest con la configuraci\'{o}n por defecto? ?`Cu\'{a}nto tiempo tarda en comparaci\'{o}n? ?`Es un punto de partida razonable para la optimizaci\'{o}n?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Efecto del N\'{u}mero de Estimadores y Learning Rate}
+
+En Gradient Boosting el n\'{u}mero de estimadores y el learning rate est\'{a}n fuertemente relacionados: cuantos m\'{a}s estimadores, menor debe ser el learning rate para no sobreajustar.
+
+\begin{table}[ht]
+\centering
+\caption{Interacci\'{o}n entre \texttt{n\_estimators} y \texttt{learning\_rate}}
+\label{tab:gb_lr}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{n\_estimators} & \textbf{learning\_rate} & \textbf{CV Acc} & \textbf{Test Acc} \\ \midrule
+50  & 0.1  & & \\
+100 & 0.1  & & \\
+200 & 0.1  & & \\
+50  & 0.5  & & \\
+100 & 0.05 & & \\
+200 & 0.01 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Se confirma la relaci\'{o}n inversa entre n\'{u}mero de estimadores y learning rate? ?`Un learning rate alto con pocos estimadores sobreajusta? ?`Un learning rate muy bajo con muchos estimadores mejora o satura?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Efecto de \texttt{max\_depth}}
+
+En Gradient Boosting los \'{a}rboles base son deliberadamente simples (stumps o \'{a}rboles poco profundos) porque cada uno corrige los errores residuales del anterior.
+
+\begin{table}[ht]
+\centering
+\caption{Efecto de \texttt{max\_depth} en Gradient Boosting}
+\label{tab:gb_depth}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{max\_depth} & \textbf{Train Acc} & \textbf{CV Acc} & \textbf{Test Acc} \\ \midrule
+1 (stump) & & & \\
+2         & & & \\
+3         & & & \\
+5         & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Los \'{a}rboles simples (stumps o profundidad 2--3) funcionan mejor que \'{a}rboles m\'{a}s profundos en GB? ?`Por qu\'{e} en GB se prefieren \'{a}rboles base simples frente a Random Forest donde se usan \'{a}rboles completos?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Optimizaci\'{o}n mediante Grid Search}
+
+Se realiz\'{o} un \textit{GridSearchCV} (5-fold CV) sobre \texttt{n\_estimators}, \texttt{learning\_rate}, \texttt{max\_depth} y \texttt{subsample}.
+
+\textbf{Mejores par\'{a}metros encontrados:}
+\begin{itemize}
+    \item \texttt{n\_estimators}: \ldots \quad \texttt{learning\_rate}: \ldots
+    \item \texttt{max\_depth}: \ldots \quad \texttt{subsample}: \ldots
+    \item \textbf{Mejor CV Accuracy}: \ldots \qquad \textbf{Test Accuracy}: \ldots
+\end{itemize}
+
+
+\subsection{AdaBoost}
+
+AdaBoost es otro m\'{e}todo de boosting. A diferencia de Gradient Boosting, en lugar de ajustar residuos pondera las muestras mal clasificadas para que los siguientes estimadores les presten m\'{a}s atenci\'{o}n.
+
+\begin{table}[ht]
+\centering
+\caption{Exploraci\'{o}n de hiperpar\'{a}metros de AdaBoost}
+\label{tab:adaboost}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{n\_estimators} & \textbf{learning\_rate} & \textbf{CV Acc} & \textbf{Test Acc} \\ \midrule
+50  & 1.0 & & \\
+100 & 1.0 & & \\
+100 & 0.5 & & \\
+200 & 0.1 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`AdaBoost es competitivo respecto a Gradient Boosting? ?`C\'{o}mo difiere su comportamiento (ponderaci\'{o}n de muestras vs ajuste de residuos)? ?`El n\'{u}mero de estimadores satura r\'{a}pido o sigue mejorando?}
+\end{discusion}
+
+[Tu an\'{a}lisis aqu\'{i}.]
+
+
+\subsection{Evaluaci\'{o}n Final -- Gradient Boosting}
+
+Una vez exploradas todas las variantes de boosting, se comparan las mejores configuraciones.
+
+\begin{table}[ht]
+\centering
+\caption{Resumen comparativo -- m\'{e}todos de Boosting}
+\label{tab:gb_resumen}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Modelo} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{F1} & \textbf{Tiempo (s)} \\ \midrule
+RF (mejor config)       & & & & \\
+GB por defecto          & & & & \\
+GB mejor config         & & & & \\
+AdaBoost                & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+% \includegraphics[width=0.6\textwidth]{confusion_matrix_gb.png}
+\textit{[Insertar matriz de confusi\'{o}n del mejor Gradient Boosting]}
+\caption{Matriz de confusi\'{o}n -- mejor Gradient Boosting}
+\label{fig:cm_gb}
+\end{figure}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`GB supera a RF tras la optimizaci\'{o}n? ?`El coste computacional de GB se justifica con la mejora? ?`AdaBoost queda muy por debajo de GB o es competitivo?}
+\end{discusion}
+
+[Tu an\'{a}lisis global de la secci\'{o}n Gradient Boosting aqu\'{i}.]
+
+
+% ============================================================
+\section{Comparaci\'{o}n y Evaluaci\'{o}n Global}
+% ============================================================
+
+\subsection{Tabla Comparativa Final}
+
+Se comparan los mejores modelos obtenidos en cada secci\'{o}n.
+
+\begin{table}[ht]
+\centering
+\caption{Comparaci\'{o}n global -- mejor configuraci\'{o}n de cada familia}
+\label{tab:global}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Modelo} & \textbf{CV Acc} & \textbf{Test Acc} & \textbf{Prec} & \textbf{Recall} & \textbf{F1} & \textbf{Tiempo (s)} \\ \midrule
+SVM (mejor config)           & & & & & & \\
+Decision Tree (mejor config) & & & & & & \\
+Random Forest (mejor config) & & & & & & \\
+Gradient Boosting (mejor)    & & & & & & \\
+AdaBoost                     & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{An\'{a}lisis y Discusi\'{o}n Global}
+
+\begin{discusion}
+\discusiontitle
+\textit{?`Qu\'{e} modelo obtiene el mejor rendimiento global? ?`Los m\'{e}todos ensemble superan claramente a los modelos individuales? ?`Hay modelos que ofrecen un buen equilibrio entre rendimiento y coste computacional? ?`Los resultados de CV son consistentes con los de test? ?`Qu\'{e} familia de modelos recomiendar\'{i}as para este dataset y por qu\'{e}?}
+\end{discusion}
+
+[Tu an\'{a}lisis global aqu\'{i}: 3--5 p\'{a}rrafos.]
+
+\subsection{Matriz de Confusi\'{o}n del Mejor Modelo}
+
+\begin{figure}[ht]
+\centering
+% \includegraphics[width=0.6\textwidth]{confusion_matrix_final.png}
+\textit{[Insertar matriz de confusi\'{o}n del mejor modelo global]}
+\caption{Matriz de confusi\'{o}n -- mejor modelo global}
+\label{fig:cm_final}
+\end{figure}
+
+[Comenta los errores del mejor modelo: ?`qu\'{e} clases se confunden m\'{a}s? ?`Hay un patr\'{o}n en los errores? ?`Son errores costosos en el contexto del problema?]
+
+
+% ============================================================
+\section{Conclusiones}
+% ============================================================
+
+\begin{itemize}
+    \item \textbf{Mejor modelo:} [modelo, configuraci\'{o}n y m\'{e}trica principal].
+    \item \textbf{Comparaci\'{o}n de familias:} [qu\'{e} familia de m\'{e}todos ha funcionado mejor y por qu\'{e}].
+    \item \textbf{Impacto de los hiperpar\'{a}metros:} [qu\'{e} hiperpar\'{a}metros han demostrado ser m\'{a}s cr\'{i}ticos].
+    \item \textbf{Trade-off rendimiento/interpretabilidad:} [\'{a}rboles individuales vs ensembles vs SVM].
+    \item \textbf{Aprendizajes del flujo:} [qu\'{e} has aprendido sobre la optimizaci\'{o}n de modelos de ML supervisado].
+\end{itemize}
+
+\end{document}
